@@ -1,0 +1,30 @@
+import express from 'express';
+import cors from 'cors';
+import dotenv from 'dotenv';
+import connectDB from './config/db';
+import taskRoutes from './routes/tasks';
+import { errorHandler, notFound } from './middleware/errorHandler';
+
+dotenv.config();
+
+const app = express();
+const PORT = process.env.PORT || 5000;
+
+app.use(cors({ origin: 'http://localhost:3000' }));
+app.use(express.json());
+
+app.get('/api/health', (_req, res) => {
+  res.json({ status: 'ok', message: 'Server running 🚀' });
+});
+
+app.use('/api/tasks', taskRoutes);
+
+app.use(notFound);
+app.use(errorHandler);
+
+const start = async () => {
+  await connectDB();
+  app.listen(PORT, () => console.log(`🚀 Server: http://localhost:${PORT}`));
+};
+
+start();
